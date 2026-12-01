@@ -1,0 +1,565 @@
+<title>学習計画デモ 生徒A</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: 左に実演順のナビ、右に作業画面。上部に「試作の区別」を常時表示。状態は色＋形（破線=AI案、実線=人が確定）で示す。 */
+:root{
+  --bg:#f3f5f7; --surface:#ffffff; --surface2:#e9edf1; --line:#cfd6dd; --fg:#18222c; --muted:#56636f;
+  --accent:#17607a; --accent-fg:#ffffff; --accent-soft:#dcecf2;
+  --ai:#6246a8; --ai-soft:#ece7f8;
+  --ok:#1f7448; --ok-soft:#dff1e6;
+  --warn:#8f5a06; --warn-soft:#fbeed3;
+  --bad:#a8322b; --bad-soft:#f9e1de;
+  --idle:#5b6670; --idle-soft:#e6e9ec;
+  --paper:#fffdf6; --ink:#1d2c4f; --paper-line:#c9cfdc;
+  --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans JP","Noto Sans CJK JP",system-ui,sans-serif;
+  --hand:"Klee One","Hiragino Maru Gothic ProN","Yu Mincho","YuKyokasho","Noto Serif CJK JP",cursive;
+  --r:8px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12181e; --surface:#1b232b; --surface2:#242e38; --line:#3a4652; --fg:#e7edf2; --muted:#a3b0bb;
+  --accent:#6cc0dc; --accent-fg:#0c1a21; --accent-soft:#1d3a46;
+  --ai:#b9a4f0; --ai-soft:#2c2547;
+  --ok:#74d09c; --ok-soft:#183626;
+  --warn:#f0bf62; --warn-soft:#3d2f10;
+  --bad:#f29a92; --bad-soft:#43201d;
+  --idle:#a9b4bd; --idle-soft:#2b343c;
+  --paper:#26282b; --ink:#cfd9f5; --paper-line:#4a5060; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#12181e; --surface:#1b232b; --surface2:#242e38; --line:#3a4652; --fg:#e7edf2; --muted:#a3b0bb;
+  --accent:#6cc0dc; --accent-fg:#0c1a21; --accent-soft:#1d3a46;
+  --ai:#b9a4f0; --ai-soft:#2c2547;
+  --ok:#74d09c; --ok-soft:#183626;
+  --warn:#f0bf62; --warn-soft:#3d2f10;
+  --bad:#f29a92; --bad-soft:#43201d;
+  --idle:#a9b4bd; --idle-soft:#2b343c;
+  --paper:#26282b; --ink:#cfd9f5; --paper-line:#4a5060; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.6;margin:0}
+.wrap{max-width:1320px;margin:0 auto;padding-block:14px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:12px}
+h1,h2,h3,p{margin:0}
+h1{font-size:19px;line-height:1.3}
+h2{font-size:20px;line-height:1.35;text-wrap:balance}
+h3{font-size:15px;line-height:1.4}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.top .who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+.legend{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px}
+.legend b{font-size:13px}
+
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:1.5;padding:0 8px;border-radius:999px;white-space:nowrap;font-weight:600}
+.t-live{background:var(--ok-soft);color:var(--ok);border:1px solid var(--ok)}
+.t-pre{background:var(--ai-soft);color:var(--ai);border:1px dashed var(--ai)}
+.t-mock{background:var(--idle-soft);color:var(--idle);border:1px dotted var(--idle)}
+
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:16px;align-items:start}
+nav{position:sticky;top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;flex-direction:column;gap:4px;min-width:0}
+nav button{display:flex;gap:8px;align-items:baseline;text-align:left;background:transparent;border:1px solid transparent;border-radius:var(--r);padding:8px 10px;cursor:pointer;color:var(--fg)}
+nav button:hover{background:var(--surface2)}
+nav button[aria-current="page"]{background:var(--accent);color:var(--accent-fg);font-weight:700}
+nav button .n{font-size:12px;opacity:.75;min-width:1.2em}
+nav .navnote{font-size:12px;color:var(--muted);padding:6px 10px 0}
+main{min-width:0;display:flex;flex-direction:column;gap:14px}
+.lead{color:var(--muted);max-width:62em}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.phead{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.cols.w{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+.scroll{overflow-x:auto;min-width:0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
+td.r,th.r{text-align:right}
+td.r{white-space:nowrap}
+td:first-child,td b,td .btn{white-space:nowrap}
+tr.sel td{background:var(--accent-soft)}
+
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;padding:1px 9px;border-radius:999px;border:1px solid;white-space:nowrap}
+.c-ok{color:var(--ok);background:var(--ok-soft);border-color:var(--ok)}
+.c-warn{color:var(--warn);background:var(--warn-soft);border-color:var(--warn)}
+.c-bad{color:var(--bad);background:var(--bad-soft);border-color:var(--bad)}
+.c-idle{color:var(--idle);background:var(--idle-soft);border-color:var(--idle)}
+.c-ai{color:var(--ai);background:var(--ai-soft);border:1px dashed var(--ai)}
+.c-human{color:var(--ok);background:var(--surface);border:2px solid var(--ok)}
+
+.btn{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sm{padding:3px 9px;font-size:13px}
+input[type=number]{width:4.6em;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+input[type=text],input[type=search],select,textarea{padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);max-width:100%}
+textarea{width:100%;min-height:4.2em;resize:vertical}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted);min-width:0}
+
+.note{border-radius:6px;padding:8px 12px;font-size:14px;border:1px solid}
+.n-info{background:var(--accent-soft);border-color:var(--accent)}
+.n-warn{background:var(--warn-soft);border-color:var(--warn)}
+.n-bad{background:var(--bad-soft);border-color:var(--bad)}
+.n-ok{background:var(--ok-soft);border-color:var(--ok)}
+.n-ai{background:var(--ai-soft);border:1px dashed var(--ai)}
+
+.tabs{display:flex;flex-wrap:wrap;gap:4px}
+.tabs button{background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:5px 14px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:700}
+
+.bar{height:14px;border-radius:7px;background:var(--surface2);overflow:hidden;display:flex;border:1px solid var(--line)}
+.bar i{display:block;height:100%}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+
+.paper{background:var(--paper);color:var(--ink);border:1px solid var(--paper-line);border-radius:4px;padding:6px}
+.paper svg{display:block;width:100%;height:auto}
+.sheet{background:var(--paper);color:var(--fg);border:1px solid var(--paper-line);border-radius:4px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.sheet h3{border-bottom:2px solid var(--fg);padding-bottom:4px}
+.sheet ol{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:12px}
+.qtext{white-space:pre-wrap}
+
+.modal{position:fixed;inset:0;background:rgba(10,16,22,.55);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px;z-index:20}
+.modal .box{background:var(--surface);border:2px solid var(--bad);border-radius:var(--r);padding:18px 20px;max-width:30em;display:flex;flex-direction:column;gap:10px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.flow div{border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--surface2);font-size:13px;flex:1 1 9em;min-width:0}
+.flow span{align-self:center;color:var(--muted)}
+
+@media (max-width:860px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  nav{position:static;flex-direction:row;overflow-x:auto;padding-bottom:4px}
+  nav button{white-space:nowrap;flex:0 0 auto;border-color:var(--line)}
+  nav .navnote{display:none}
+  .cols,.cols.w{grid-template-columns:minmax(0,1fr)}
+  h2{font-size:18px}
+  .scroll table{min-width:600px}
+}
+@media (prefers-reduced-motion:no-preference){ .panel,.note{transition:background-color .15s} }
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <h1>学習計画・指導支援　実演用の試作画面</h1>
+    <div class="who">
+      <span>操作している人：<b>スタッフ甲</b>（生徒A〜Eの担当）</span>
+      <button class="btn sm" id="reset-btn" data-act="reset">最初に戻す</button>
+    </div>
+  </div>
+  <div class="legend" aria-label="試作の区別">
+    <b>この画面の区別</b>
+    <span><span class="tag t-live">実装済み</span> この試作で実際に動く操作</span>
+    <span><span class="tag t-pre">事前処理済み</span> あらかじめ用意した架空データ（読取り結果・AI案）</span>
+    <span><span class="tag t-mock">画面案</span> 未実装。見た目だけ</span>
+    <span class="muted">生徒・教材・問題はすべて架空です。手書きの読取り（OCR）、校内AI、ログインと権限は未実装です。</span>
+  </div>
+  <div class="layout">
+    <nav id="nav" aria-label="実演の順番"></nav>
+    <main id="main"></main>
+  </div>
+</div>
+<div id="modal-root"></div>
+
+<script>
+(function(){
+"use strict";
+var SUBJ = [
+  {k:"math",n:"数学",book:"数学問題集A",c:"#3b78b8"},
+  {k:"eng", n:"英語",book:"英語ワークB",c:"#b5547a"},
+  {k:"sci", n:"理科",book:"理科ノートC",c:"#3f9470"},
+  {k:"jpn", n:"国語",book:"国語演習D",c:"#b07a28"},
+  {k:"soc", n:"社会",book:"社会資料集E",c:"#7663b0"}
+];
+var SN = {}; SUBJ.forEach(function(s){SN[s.k]=s;});
+var VIEWS = [
+  {k:"asa",t:"今朝の確認"},{k:"karte",t:"生徒カルテ・計画"},{k:"techo",t:"手帳の確認"},{k:"test",t:"確認テスト"},
+  {k:"saikeikaku",t:"来週の再計画"},{k:"hyoka",t:"週次評価"},{k:"bank",t:"問題バンク"},{k:"kanri",t:"情報管理・記録"}
+];
+var WEEK = [
+  {d:"月",k:"math",pg:"p.42",q:"問1〜10",m:30},
+  {d:"火",k:"eng", pg:"p.28",q:"問1〜8", m:20},
+  {d:"水",k:"sci", pg:"p.15",q:"問1〜5", m:20},
+  {d:"木",k:"jpn", pg:"p.33",q:"問1〜4", m:15},
+  {d:"金",k:"soc", pg:"p.50",q:"問1〜6", m:15}
+];
+var REQ = {math:25,eng:20,sci:25,jpn:15,soc:15};
+var NEXT = {math:"p.43 問1〜8",eng:"p.30 問1〜4",sci:"p.16 問1〜6",jpn:"p.34 問1〜4",soc:"p.51 問1〜5"};
+var GR = ["S","A","B","C","D"];
+var ST = {
+  done:{t:"完了を確認",c:"c-ok"}, check:{t:"要確認",c:"c-warn"}, unread:{t:"判読不能",c:"c-bad"},
+  partial:{t:"一部実施（未完了）",c:"c-warn"}, notdone:{t:"未実施",c:"c-idle"}, none:{t:"未提出",c:"c-idle"}
+};
+var S;
+function init(){
+  S = {
+    view:"asa", planTab:"week", techoSel:"math", msg:"",
+    techo:{
+      math:{read:"20分／完了印が薄く判別できない",min:20,st:"check",by:"read"},
+      eng: {read:"20分／完了印あり",min:20,st:"done",by:"read"},
+      sci: {read:"20分／完了印あり",min:20,st:"done",by:"read"},
+      jpn: {read:"時間の数字が読めない／完了印あり",min:null,st:"unread",by:"read"},
+      soc: {read:"15分／完了印あり",min:15,st:"done",by:"read"}
+    },
+    reviewAdded:false,
+    frame:100,
+    alloc:{math:25,eng:20,sci:25,jpn:15,soc:15},
+    reason:"定期考査前で来週の学習枠が70分になるため。考査初日の数学・理科と、確認テストで誤答のあった英語を優先。",
+    planApproved:false, history:[],
+    ev:[
+      {t:"学習計画の実行状況",ai:"B",why:"5教科のうち3教科は完了を確認。数学は完了印が要確認、国語は時間が判読不能。"},
+      {t:"未完了タスクの原因分析",ai:"A",why:"数学の欄に「問7から時間切れ」と本人の記載あり。原因が書かれている。"},
+      {t:"学習時間の記録",ai:"B",why:"4教科は分単位で記録。国語の時間が読めない。"},
+      {t:"学習内容の記録",ai:"A",why:"全教科で教材・ページ・問題番号の記載あり。"},
+      {t:"振り返り・改善",ai:"B",why:"英語は「解説を読んだだけだった」と記載。次の行動までは書かれていない。"}
+    ],
+    evApproved:false,
+    bank:[
+      {id:"EN-0001",sub:"英語",grade:"中2",unit:"不定詞（名詞的用法）",form:"並べ替え",lv:"基礎",ok:true,
+       q:"次の語を並べ替えて、意味の通る英文にしなさい。\n( to / I / tennis / like / play ).",a:"I like to play tennis.",e:"like の後ろに to＋動詞の原形を置き、「〜することが好き」を表します。"},
+      {id:"EN-0002",sub:"英語",grade:"中2",unit:"不定詞（名詞的用法）",form:"空所補充",lv:"標準",ok:true,
+       q:"(　　) に入る語を答えなさい。\nMy dream is (　　) be a nurse.",a:"to",e:"be 動詞の後ろで「〜すること」を表すので to＋動詞の原形にします。"},
+      {id:"JA-0001",sub:"国語",grade:"中2",unit:"指示語",form:"記述",lv:"基礎",ok:true,
+       q:"次の文の「それ」が指す内容を、文中から六字で抜き出しなさい。\n「祖母は古い時計を大切にしていた。それは祖父からの贈り物だった。」",a:"古い時計",e:"指示語は直前の内容を指すことが多い。「贈り物」になれるものを直前から探します。"},
+      {id:"",sub:"英語",grade:"中2",unit:"不定詞（名詞的用法）",form:"英作文",lv:"標準",ok:false,
+       q:"次の日本文を英語にしなさい。\n私は本を読むことが好きです。",a:"I like to read book.",e:"like の後ろに to＋動詞の原形を置きます。"},
+      {id:"",sub:"国語",grade:"中2",unit:"接続語",form:"選択",lv:"基礎",ok:false,
+       q:"（　）に入る接続語を選びなさい。\n「朝から雨が降っていた。（　）、遠足は中止になった。」\nア しかし　イ だから　ウ たとえば",a:"イ",e:"前の文が理由、後ろの文が結果なので、順接の「だから」が入ります。"}
+    ],
+    bankQ:"", bankSub:"", bankEdit:-1, sel:{}, printTab:"q", printOpen:false,
+    log:[], denied:false
+  };
+  log("システム","架空データを読み込み","生徒A〜F");
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function now(){var d=new Date();function p(n){return (n<10?"0":"")+n;}return p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());}
+function log(who,act,target,res){S.log.unshift({t:now(),who:who,act:act,target:target,res:res||"記録"});}
+function tag(k){return k==="live"?'<span class="tag t-live">実装済み</span>':k==="pre"?'<span class="tag t-pre">事前処理済み</span>':'<span class="tag t-mock">画面案</span>';}
+function chip(st){var s=ST[st];return '<span class="chip '+s.c+'">'+s.t+'</span>';}
+function sum(o){var t=0;SUBJ.forEach(function(s){t+=(o[s.k]||0);});return t;}
+function allocBar(o,frame){
+  var h='<div class="bar" role="img" aria-label="教科別の配分">';
+  SUBJ.forEach(function(s){var v=o[s.k]||0;if(v>0)h+='<i style="width:'+(v/Math.max(frame,sum(o))*100)+'%;background:'+s.c+'" title="'+s.n+' '+v+'分"></i>';});
+  return h+'</div>';
+}
+
+/* ---------- 1. 今朝の確認 ---------- */
+function reasonsA(){
+  var r=[];var t=S.techo;
+  if(t.math.by==="read") r.push({c:"c-warn",t:"数学：完了印が判別できない（原票の確認が必要）"});
+  if(t.jpn.by==="read") r.push({c:"c-bad",t:"国語：学習時間が読めない"});
+  if(!S.reviewAdded) r.push({c:"c-warn",t:"英語：課題は完了。確認テストで同じ単元を誤答"});
+  return r;
+}
+function vAsa(){
+  var ra=reasonsA();
+  var rows=[
+    {n:"生徒A",g:"中2",open:true,rs:ra.length?ra:[{c:"c-ok",t:"今週の確認は済み"}],next:ra.length?"手帳と確認テストを見る":"対応済み"},
+    {n:"生徒B",g:"中2",rs:[{c:"c-idle",t:"手帳が未提出。学習したかどうかは確認できない"}],next:"提出を声かけ。未実施とは記録しない"},
+    {n:"生徒C",g:"中1",rs:[{c:"c-idle",t:"理科：本人が「できなかった」と記入（未実施）"}],next:"理由を聞き、計画に無理がなかったか確認"},
+    {n:"生徒D",g:"中3",rs:[{c:"c-bad",t:"手帳に日付がなく、どの週の記録か決められない"}],next:"原票を見て週を確定"},
+    {n:"生徒E",g:"中1",rs:[{c:"c-ok",t:"5教科とも完了を確認"}],next:"声かけ不要"}
+  ];
+  var h='<h2>月曜の朝、最初に声をかける生徒</h2><p class="lead">提出された手帳と確認テストから、確認が必要な順に並べています。「提出がなく確認できない」と「学習していない」は分けて表示します。</p>';
+  h+='<div class="panel"><div class="phead"><h3>担当生徒の一覧（今週）</h3><span>'+tag("pre")+' 並び順と理由は事前に用意したデータ</span></div><div class="scroll"><table><thead><tr><th>順</th><th>生徒</th><th>確認が必要な理由</th><th>次にすること</th><th></th></tr></thead><tbody>';
+  rows.forEach(function(r,i){
+    h+='<tr><td class="num">'+(i+1)+'</td><td><b>'+r.n+'</b><div class="small muted">'+r.g+'</div></td><td><div class="row">';
+    r.rs.forEach(function(x){h+='<span class="chip '+x.c+'" style="white-space:normal">'+x.t+'</span>';});
+    h+='</div></td><td class="small">'+r.next+'</td><td>'+(r.open?'<button class="btn pri sm" data-act="go" data-v="karte">カルテを開く</button>':'<span class="small muted">実演では生徒Aを使用</span>')+'</td></tr>';
+  });
+  h+='<tr><td class="num">—</td><td><b>生徒F</b><div class="small muted">中2・担当外</div></td><td><span class="chip c-idle">担当外のため内容は表示しません</span></td><td class="small">—</td><td><button class="btn sm" data-act="deny">開いてみる</button></td></tr>';
+  h+='</tbody></table></div></div>';
+  h+='<div class="cols"><div class="panel"><h3>言葉の使い分け</h3><div class="row">'+chip("none")+'<span class="small">手帳が出ていない。学習の有無は分からない</span></div><div class="row">'+chip("notdone")+'<span class="small">本人の記録または担当者の確認で、学習していないと分かっている</span></div><div class="row">'+chip("unread")+'<span class="small">書いてあるが読めない。原票で確認する</span></div><div class="row">'+chip("check")+'<span class="small">読めたが、完了かどうか決められない</span></div></div>';
+  h+='<div class="panel"><h3>この一覧の作り方</h3><p class="small">抽出の条件（未提出が何週続いたら上に出すか等）は、学校が決めて変更できる設計です。試作では固定の条件で並べています。</p><div class="row">'+tag("mock")+'<span class="small">条件の設定画面</span></div></div></div>';
+  return h;
+}
+
+/* ---------- 2. カルテ・計画 ---------- */
+function vKarte(){
+  var h='<h2>生徒A（中2）のカルテと5教科の計画</h2><p class="lead">学校の到達目標から、年間・3か月・1か月・週間へと具体的にしていきます。週間は教材・ページ・問題番号・予定時間まで決めます。</p>';
+  h+='<div class="panel"><div class="phead"><div class="tabs" role="group" aria-label="計画の期間">';
+  [["year","年間"],["q","3か月"],["month","1か月"],["week","週間"]].forEach(function(t){h+='<button data-act="ptab" data-v="'+t[0]+'" aria-pressed="'+(S.planTab===t[0])+'">'+t[1]+'</button>';});
+  h+='</div><span>'+tag("pre")+' 計画の中身は事前に用意した架空データ</span></div>';
+  if(S.planTab==="year"){
+    var y={math:"連立方程式・一次関数・図形の証明を、教科書の例題を見ずに解ける",eng:"不定詞・動名詞・比較を使って3文以上の英文を書ける",sci:"電流・化学変化・天気の基本計算を解ける",jpn:"説明文の要旨を80字でまとめられる",soc:"日本の地域的特色と近世までの流れを説明できる"};
+    h+=tbl(["教科","中2の到達目標（学校が設定）","主な教材"],SUBJ.map(function(s){return ["<b>"+s.n+"</b>",y[s.k],s.book];}));
+  } else if(S.planTab==="q"){
+    var q={math:["一次関数（式とグラフ）","p.36〜60","2学期期末で基本問題を8割"],eng:["不定詞・動名詞","p.24〜40","確認テストで単元ごとに8割"],sci:["電流と電圧","p.10〜24","オームの法則の計算を解ける"],jpn:["説明文・指示語と接続語","p.28〜44","要旨を60字でまとめる"],soc:["中部・関東地方","p.44〜62","地図と資料を読み取る"]};
+    h+=tbl(["教科","10〜12月の目標","教材の範囲","目安"],SUBJ.map(function(s){return ["<b>"+s.n+"</b>",q[s.k][0],s.book+" "+q[s.k][1],q[s.k][2]];}));
+  } else if(S.planTab==="month"){
+    h+=monthTable();
+    h+='<p class="small muted">第3週は定期考査前で学習枠が変わります。変更は「来週の再計画」で行います。</p>';
+  } else {
+    h+='<div class="scroll"><table><thead><tr><th>曜日</th><th>教科</th><th>教材</th><th>ページ</th><th>問題番号</th><th class="r">予定時間</th></tr></thead><tbody>';
+    WEEK.forEach(function(w){var s=SN[w.k];h+='<tr><td>'+w.d+'</td><td><span class="sw" style="background:'+s.c+'"></span><b>'+s.n+'</b></td><td>'+s.book+'</td><td class="num">'+w.pg+'</td><td class="num">'+w.q+'</td><td class="r num">'+w.m+'分</td></tr>';});
+    h+='<tr><td colspan="5" class="r"><b>今週の合計（学習枠 100分）</b></td><td class="r num"><b>100分</b></td></tr></tbody></table></div>';
+    h+='<h3>向こう1か月の見通し</h3>'+monthTable();
+  }
+  h+='</div>';
+  h+='<div class="cols"><div class="panel"><h3>今週の状況</h3><div class="row"><span>手帳：</span><span class="chip c-ok">提出あり</span><button class="btn sm" data-act="go" data-v="techo">手帳を確認する</button></div><div class="row"><span>確認テスト：</span><span class="chip c-warn">英語 2/5</span><button class="btn sm" data-act="go" data-v="test">結果を見る</button></div></div>';
+  h+='<div class="panel"><h3>計画の基準</h3><p class="small">到達目標、教材の版、1問あたりの標準時間は学校が設定します。基準を変えても、承認済みの過去の計画と評価は書き換わりません。</p><div class="row">'+tag("mock")+'<span class="small">基準の設定画面・教材の版管理</span></div></div></div>';
+  return h;
+}
+function monthTable(){
+  var m=[["今週（第1週）","p.42 問1〜10","p.28 問1〜8","p.15 問1〜5","p.33 問1〜4","p.50 問1〜6","100分"],
+         ["来週（第2週）",NEXT.math,NEXT.eng,NEXT.sci,NEXT.jpn,NEXT.soc,S.planApproved?"70分（承認済み）":(S.frame===70?"70分（承認待ち）":"100分")],
+         ["第3週（考査）","考査範囲の総復習","考査範囲の総復習","考査範囲の総復習","考査範囲の総復習","考査範囲の総復習","考査日程に合わせる"],
+         ["第4週","p.46 問1〜8","p.32 問1〜6","p.18 問1〜5","p.36 問1〜4","p.54 問1〜6","100分"]];
+  return tbl(["週"].concat(SUBJ.map(function(s){return s.n;})).concat(["学習枠"]),m);
+}
+function tbl(head,rows){
+  var h='<div class="scroll"><table><thead><tr>';head.forEach(function(x){h+='<th>'+x+'</th>';});h+='</tr></thead><tbody>';
+  rows.forEach(function(r){h+='<tr>';r.forEach(function(c){h+='<td>'+c+'</td>';});h+='</tr>';});
+  return h+'</tbody></table></div>';
+}
+
+/* ---------- 3. 手帳 ---------- */
+function techoSvg(){
+  var y0=64,rh=44,h='<svg viewBox="0 0 520 300" role="img" aria-label="架空の手帳ページ。数学の完了印が薄く、国語の時間がにじんでいる">';
+  h+='<rect x="0" y="0" width="520" height="300" fill="none"/>';
+  h+='<text x="14" y="26" font-size="15" fill="currentColor" font-family="var(--font)" font-weight="700">学習の記録　第1週　生徒A</text>';
+  h+='<text x="14" y="50" font-size="11" fill="currentColor" opacity=".7" font-family="var(--font)">曜　教科　　やったこと　　　　　　　　　　　時間　　完了印</text>';
+  var hand=[["月","数学","問題集A p.42 問1〜6 ／問7から時間切れ","20分"],["火","英語","ワークB p.28 問1〜8 ／解説を読んだ","20分"],["水","理科","ノートC p.15 問1〜5","20分"],["木","国語","演習D p.33 問1〜4",""],["金","社会","資料集E p.50 問1〜6","15分"]];
+  hand.forEach(function(r,i){
+    var y=y0+i*rh,k=WEEK[i].k;
+    if(S.techoSel===k) h+='<rect x="4" y="'+(y-2)+'" width="512" height="'+(rh-2)+'" fill="var(--accent)" opacity=".16" rx="4"/>';
+    h+='<line x1="8" x2="512" y1="'+(y+rh-4)+'" y2="'+(y+rh-4)+'" stroke="var(--paper-line)" stroke-width="1"/>';
+    h+='<g font-family="var(--hand)" fill="currentColor"><text x="16" y="'+(y+25)+'" font-size="15">'+r[0]+'</text><text x="44" y="'+(y+25)+'" font-size="15">'+r[1]+'</text><text x="96" y="'+(y+25)+'" font-size="13.5">'+r[2]+'</text>';
+    if(r[3]) h+='<text x="372" y="'+(y+25)+'" font-size="15">'+r[3]+'</text>';
+    else h+='<path d="M372 '+(y+14)+' q8 12 16 0 t16 4 t10 -6 M374 '+(y+24)+' q10 -10 20 2 t18 -4" stroke="currentColor" stroke-width="3.4" fill="none" opacity=".6" stroke-linecap="round"/><text x="408" y="'+(y+25)+'" font-size="15">分</text>';
+    h+='</g>';
+    var cx=466,cy=y+18;
+    if(k==="math") h+='<path d="M'+(cx-13)+' '+(cy+2)+' a13 13 0 0 1 20 -12" stroke="var(--bad)" stroke-width="2" fill="none" opacity=".3"/><path d="M'+(cx-4)+' '+(cy+4)+' l6 -6" stroke="var(--bad)" stroke-width="2" fill="none" opacity=".22"/>';
+    else h+='<circle cx="'+cx+'" cy="'+cy+'" r="13" stroke="var(--bad)" stroke-width="2" fill="none"/><text x="'+cx+'" y="'+(cy+5)+'" font-size="12" text-anchor="middle" fill="var(--bad)" font-family="var(--font)">済</text>';
+  });
+  h+='<text x="14" y="292" font-size="10.5" fill="currentColor" opacity=".7" font-family="var(--font)">※ 実演用に描いた架空の手帳です（実物の画像ではありません）</text></svg>';
+  return h;
+}
+function vTecho(){
+  var h='<h2>手帳の確認（生徒A・今週）</h2><p class="lead">読めたこと、読めなかったこと、決められないことを分けて表示します。担当者は原票と見比べて訂正します。訂正した内容だけが来週の計画に使われます。</p>';
+  h+='<div class="cols w"><div class="panel"><div class="phead"><h3>原票（手帳の画像）</h3>'+tag("mock")+'</div><div class="paper">'+techoSvg()+'</div><p class="small muted">本番では学校の端末で撮影した画像を表示します。行を選ぶと該当箇所に色が付きます。</p></div>';
+  h+='<div class="panel"><div class="phead"><h3>予定と実績の照合</h3><span>'+tag("pre")+' 読取り結果　'+tag("live")+' 訂正と確定</span></div><div class="scroll"><table><thead><tr><th>教科</th><th>予定</th><th>読取り結果</th><th>状態</th><th>担当者の確認</th></tr></thead><tbody>';
+  WEEK.forEach(function(w){
+    var s=SN[w.k],t=S.techo[w.k];
+    h+='<tr class="'+(S.techoSel===w.k?"sel":"")+'"><td><button class="btn sm" data-act="tsel" data-v="'+w.k+'">'+s.n+'</button></td><td class="small num">'+w.pg+' '+w.q+'<br>'+w.m+'分</td><td class="small">'+t.read+'</td><td>'+chip(t.st)+'<div class="small num">実績 '+(t.min==null?"—":t.min+"分")+'</div></td><td>';
+    if(t.by==="human") h+='<span class="chip c-human">スタッフ甲が確定</span> <button class="btn sm" data-act="tundo" data-v="'+w.k+'">やり直す</button>';
+    else if(t.st==="check"||t.st==="unread"){
+      h+='<div class="row"><select id="st-'+w.k+'" aria-label="'+s.n+'の状態"><option value="">状態を選ぶ</option><option value="partial">一部実施（未完了）</option><option value="done">完了を確認</option><option value="notdone">未実施</option></select><input type="number" id="min-'+w.k+'" min="0" max="180" step="5" value="'+(t.min==null?"":t.min)+'" aria-label="'+s.n+'の実績（分）"><span class="small">分</span><button class="btn pri sm" data-act="tfix" data-v="'+w.k+'">原票を見て確定</button></div>';
+    } else h+='<span class="chip c-ai">読取りのまま</span>';
+    h+='</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  if(S.msg) h+='<div class="note n-bad">'+esc(S.msg)+'</div>';
+  var m=S.techo.math;
+  if(m.by==="read") h+='<div class="note n-warn"><b>数学は「要確認」のままです。</b> 20分は実績として残しますが、完了とは扱いません。担当者が原票を見て決めるまで、来週の計画には「未確定」として渡します。</div>';
+  else if(m.st==="partial") h+='<div class="note n-ok"><b>数学：'+m.min+'分を実績として記録しました。完了とは扱いません。</b> 残りの問7〜10は来週の再計画の候補に入ります。</div>';
+  else h+='<div class="note n-ok"><b>数学：担当者の確認を記録しました（'+ST[m.st].t+'・'+m.min+'分）。</b></div>';
+  h+='<div class="row"><button class="btn" data-act="go" data-v="test">確認テストの結果へ</button><span class="small muted">訂正は操作記録に残ります。</span></div></div></div>';
+  return h;
+}
+
+/* ---------- 4. 確認テスト ---------- */
+function vTest(){
+  var h='<h2>確認テスト（英語・不定詞）</h2><p class="lead">課題を終えたことと、内容が身についたことは別に記録します。生徒Aは英語の課題を完了しましたが、確認テストで同じ単元を間違えました。</p>';
+  h+='<div class="cols"><div class="panel"><div class="phead"><h3>学習実績（手帳より）</h3>'+tag("pre")+'</div>'+tbl(["教材","範囲","実績","状態"],[["英語ワークB","p.28 問1〜8","20分",chip("done")]])+'<p class="small"><b>本人の振り返り：</b>「解説を読んだだけだった」</p></div>';
+  h+='<div class="panel"><div class="phead"><h3>確認テストの結果（教員が実施・入力）</h3>'+tag("pre")+'</div><div class="scroll"><table><thead><tr><th>問</th><th>形式</th><th>単元</th><th>結果</th></tr></thead><tbody>';
+  [["1","空所補充","不定詞（名詞的用法）",1],["2","並べ替え","不定詞（名詞的用法）",0],["3","英作文","不定詞（名詞的用法）",0],["4","空所補充","不定詞（名詞的用法）",1],["5","英作文","不定詞（名詞的用法）",0]].forEach(function(r){
+    h+='<tr><td class="num">'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+(r[3]?'<span class="chip c-ok">正解</span>':'<span class="chip c-bad">誤答</span>')+'</td></tr>';});
+  h+='</tbody></table></div><p class="small"><b class="num">5問中2問正解。</b> 自分で文を組み立てる形式（並べ替え・英作文）を3問とも誤答。</p></div></div>';
+  h+='<div class="panel"><div class="phead"><h3>来週の復習案</h3><span>'+tag("pre")+' 案　'+tag("live")+' 計画への反映</span></div><div class="note n-ai"><b>AI案：</b>「同じ型の問題を、解説を見ずに1問解く」を来週の英語に入れる（10分）。<br><span class="small">根拠：課題は完了、振り返りに「解説を読んだだけ」、テストでは自分で組み立てる形式を誤答。</span></div>';
+  if(S.reviewAdded) h+='<div class="note n-ok"><b>スタッフ甲が来週の計画に入れました。</b> 英語20分の内訳が「復習10分＋新しい範囲10分」になります。</div><div class="row"><button class="btn" data-act="review" data-v="0">取り消す</button><button class="btn pri" data-act="go" data-v="saikeikaku">来週の再計画へ</button></div>';
+  else h+='<div class="row"><button class="btn pri" data-act="review" data-v="1">この復習を来週の計画に入れる</button><span class="small muted">入れるかどうかは担当者が決めます。</span></div>';
+  h+='</div>';
+  return h;
+}
+
+/* ---------- 5. 再計画 ---------- */
+function vReplan(){
+  var tot=sum(S.alloc),over=tot>S.frame,un=[];
+  SUBJ.forEach(function(s){var d=REQ[s.k]-S.alloc[s.k];if(d>0)un.push({s:s,d:d});});
+  var unTot=un.reduce(function(a,b){return a+b.d;},0);
+  var h='<h2>来週の再計画（生徒A）</h2><p class="lead">定期考査前で、来週の学習枠が100分から70分に減ります。入りきらない学習は消さずに「未割当」として残し、担当者が入れ替えて確定します。</p>';
+  if(S.frame===100){
+    h+='<div class="panel"><div class="phead"><h3>来週の計画（現在有効）</h3>'+tag("pre")+'</div>'+planTable(REQ)+allocBar(REQ,100)+'<div class="row"><b class="num">合計 100分／学習枠 100分</b></div><div class="row"><button class="btn pri" data-act="shrink">考査前のため、来週の学習枠を70分にする</button><span class="small muted">実演の「予定変更」の場面です。</span></div></div>';
+    return h;
+  }
+  h+='<div class="note '+(S.planApproved?"n-ok":"n-info")+'">'+(S.planApproved?'<b>新しい計画が有効です（スタッフ甲が承認）。</b> 変更前の計画は履歴で確認できます。':'<b>いま有効なのは変更前の計画（100分）です。</b> 承認するまで新しい案には切り替わりません。')+'</div>';
+  h+='<div class="cols"><div class="panel"><div class="phead"><h3>変更前の計画（100分）</h3><span class="chip '+(S.planApproved?"c-idle":"c-ok")+'">'+(S.planApproved?"履歴":"有効")+'</span></div>'+planTable(REQ)+allocBar(REQ,100)+'</div>';
+  h+='<div class="panel"><div class="phead"><h3>新しい案（学習枠 70分）</h3><span>'+tag("pre")+' 最初の配分　'+tag("live")+' 修正・合計の確認・承認</span></div><div class="scroll"><table><thead><tr><th>教科</th><th>内容</th><th class="r">必要</th><th class="r">割当</th></tr></thead><tbody>';
+  SUBJ.forEach(function(s){
+    var c=NEXT[s.k];
+    if(s.k==="eng"&&S.reviewAdded) c="復習：同じ型を解説を見ずに1問（10分）＋ p.30 問1〜2（10分）";
+    if(s.k==="math"&&S.techo.math.st==="partial") c+="／持ち越し p.42 問7〜10 は未割当の候補";
+    h+='<tr><td><span class="sw" style="background:'+s.c+'"></span><b>'+s.n+'</b></td><td class="small">'+s.book+' '+c+'</td><td class="r num">'+REQ[s.k]+'分</td><td class="r">'+(S.planApproved?'<span class="num">'+S.alloc[s.k]+'分</span>':'<input type="number" id="al-'+s.k+'" data-al="'+s.k+'" min="0" max="'+REQ[s.k]+'" step="5" value="'+S.alloc[s.k]+'" aria-label="'+s.n+'の割当（分）">')+'</td></tr>';
+  });
+  h+='</tbody></table></div>'+allocBar(S.alloc,S.frame);
+  h+='<div class="row"><b class="num">割当の合計 '+tot+'分／学習枠 '+S.frame+'分</b>'+(over?'<span class="chip c-bad">'+(tot-S.frame)+'分 超過</span>':'<span class="chip c-ok">枠内</span>')+'</div>';
+  if(!S.planApproved) h+='<div class="row"><button class="btn sm" data-act="swap">国語と理科を入れ替える</button><button class="btn sm" data-act="unswap">最初の案に戻す</button></div>';
+  h+='</div></div>';
+  h+='<div class="panel"><div class="phead"><h3>未割当（消さずに残す学習）</h3><span class="chip c-warn num">合計 '+unTot+'分</span></div>';
+  if(un.length){h+='<div class="scroll"><table><thead><tr><th>教科</th><th class="r">入りきらない時間</th><th>理由</th><th>扱い</th></tr></thead><tbody>';
+    un.forEach(function(u){h+='<tr><td><b>'+u.s.n+'</b></td><td class="r num">'+u.d+'分</td><td class="small">学習枠が70分のため。学校が設定した仮の優先順（考査初日の教科、確認テストで誤答のあった教科を先）で後ろになった。</td><td class="small">考査後の週に繰り越す候補として保持</td></tr>';});
+    h+='</tbody></table></div>';}
+  else h+='<p class="small">未割当はありません。</p>';
+  h+='</div>';
+  if(!S.planApproved){
+    h+='<div class="panel"><h3>確定</h3>';
+    if(over) h+='<div class="note n-bad"><b>合計が学習枠を'+(tot-S.frame)+'分超えています。</b> このままでは確定できません。どれかを減らすか、未割当に回してください。</div>';
+    h+='<label class="f" for="reason">変更の理由<input type="text" id="reason" value="'+esc(S.reason)+'"></label><div class="row"><button class="btn pri" data-act="approve"'+(over?" disabled":"")+'>この計画で確定する（承認）</button><span class="small muted">承認者・時刻・変更前後が履歴に残ります。</span></div></div>';
+  }
+  if(S.history.length){
+    h+='<div class="panel"><div class="phead"><h3>変更の履歴</h3>'+tag("live")+'</div><div class="scroll"><table><thead><tr><th>時刻</th><th>承認者</th><th>変更前</th><th>変更後</th><th>理由</th></tr></thead><tbody>';
+    S.history.forEach(function(x){h+='<tr><td class="num">'+x.t+'</td><td>'+x.by+'</td><td class="small num">'+x.before+'</td><td class="small num">'+x.after+'</td><td class="small">'+esc(x.reason)+'</td></tr>';});
+    h+='</tbody></table></div><div class="row"><button class="btn" data-act="reopen">計画をもう一度変更する</button><button class="btn pri" data-act="go" data-v="hyoka">週次評価へ</button></div></div>';
+  }
+  return h;
+}
+function planTable(o){
+  return tbl(["教科","内容","時間"],SUBJ.map(function(s){return ['<span class="sw" style="background:'+s.c+'"></span><b>'+s.n+'</b>','<span class="small">'+s.book+' '+NEXT[s.k]+'</span>','<span class="num">'+o[s.k]+'分</span>'];}));
+}
+function fmt(o,frame){return SUBJ.map(function(s){return s.n+o[s.k];}).join("・")+"（計"+sum(o)+"分／枠"+frame+"分）";}
+
+/* ---------- 6. 週次評価 ---------- */
+function vEval(){
+  var h='<h2>週次評価（生徒A・今週）</h2><p class="lead">5つの項目をS〜Dで評価します。AIの案には根拠を付け、担当者が直して承認します。計画そのものに無理があった場合は、生徒の評価を下げず計画の見直しに回します。</p>';
+  h+='<div class="panel"><div class="phead"><h3>評価案と確定</h3><span>'+tag("pre")+' 評価案と根拠　'+tag("live")+' 修正と承認</span></div><div class="row small"><span class="chip c-ai">破線＝AIの案</span><span class="chip c-human">実線＝人が確定</span></div><div class="scroll"><table><thead><tr><th>項目</th><th>AIの案</th><th>根拠（手帳・テストで確認できた事実）</th><th>担当者の評価</th></tr></thead><tbody>';
+  S.ev.forEach(function(e,i){
+    var v=e.val||e.ai,changed=e.val&&e.val!==e.ai;
+    h+='<tr><td><b>'+(i+1)+'. '+e.t+'</b></td><td><span class="chip c-ai">'+e.ai+'</span></td><td class="small">'+e.why+'</td><td>';
+    if(S.evApproved) h+='<span class="chip c-human">'+v+'</span>'+(changed?' <span class="small muted">案の'+e.ai+'から変更</span>':'');
+    else {h+='<select id="ev-'+i+'" data-ev="'+i+'" aria-label="'+e.t+'の評価">';GR.forEach(function(g){h+='<option'+(g===v?" selected":"")+'>'+g+'</option>';});h+='</select>'+(changed?' <span class="chip c-warn">案から変更</span>':' <span class="small muted">未確定</span>');}
+    h+='</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  if(S.evApproved) h+='<div class="note n-ok"><b>スタッフ甲が承認しました。</b> 生徒に返すのは確定した評価だけです。</div><div class="row"><button class="btn" data-act="evreopen">承認を取り消して直す</button><button class="btn pri" data-act="go" data-v="bank">問題バンクへ</button></div>';
+  else h+='<label class="f" for="evnote">生徒へのひとこと（担当者が書く）<input type="text" id="evnote" value="英語は「解説を見ずに1問」を来週やってみよう。数学の問7〜10は考査後に続きから。"></label><div class="row"><button class="btn pri" data-act="evapprove">この評価で承認する</button></div>';
+  h+='</div><div class="panel"><h3>評価の基準</h3><p class="small">S〜Dの基準は学校が決めて変更できる設計です。未完了がない週は「なし」と記録し、項目2はSとします。記録が足りないことと、学習していないことは分けて扱います。</p><div class="row">'+tag("mock")+'<span class="small">基準の設定画面</span></div></div>';
+  return h;
+}
+
+/* ---------- 7. 問題バンク ---------- */
+function vBank(){
+  var h='<h2>問題バンク（英語・国語）</h2><p class="lead">AIが作った問題・正答・解説の案を、教員が校正して承認します。承認すると問題IDが付き、検索とプリント出力に使えます。承認前の問題は出力できません。</p>';
+  if(S.bankEdit>=0) h+=bankEditor(S.bank[S.bankEdit],S.bankEdit);
+  h+='<div class="panel"><div class="phead"><h3>問題の一覧</h3><span>'+tag("pre")+' 問題の案　'+tag("live")+' 校正・承認・ID付与・検索・出力の制限</span></div><div class="row"><label class="f" for="bq">検索（単元・問題文）<input type="search" id="bq" value="'+esc(S.bankQ)+'" placeholder="例：不定詞"></label><label class="f" for="bs">教科<select id="bs"><option value="">すべて</option><option'+(S.bankSub==="英語"?" selected":"")+'>英語</option><option'+(S.bankSub==="国語"?" selected":"")+'>国語</option></select></label><button class="btn" data-act="bsearch" style="align-self:flex-end">絞り込む</button></div><div class="scroll"><table><thead><tr><th>出力</th><th>問題ID</th><th>教科・学年</th><th>単元／形式</th><th>問題文</th><th>状態</th><th></th></tr></thead><tbody>';
+  var n=0;
+  S.bank.forEach(function(b,i){
+    if(S.bankSub&&b.sub!==S.bankSub) return;
+    if(S.bankQ&&(b.unit+b.q+b.id+b.form).indexOf(S.bankQ)<0) return;
+    n++;
+    h+='<tr><td>'+(b.ok?'<input type="checkbox" id="sel-'+i+'" data-sel="'+i+'"'+(S.sel[i]?" checked":"")+' aria-label="'+b.id+'を出力に入れる">':'<button class="btn sm" data-act="bblock" data-v="'+i+'">出力に入れる</button>')+'</td><td class="num"><b>'+(b.id||"—")+'</b></td><td>'+b.sub+'・'+b.grade+'</td><td class="small">'+esc(b.unit)+'<br>'+b.form+'・'+b.lv+'</td><td class="small qtext">'+esc(b.q.split("\n")[1]||b.q)+'</td><td>'+(b.ok?'<span class="chip c-human">承認済み</span>':'<span class="chip c-ai">AI案・未承認</span>')+'</td><td><button class="btn sm" data-act="bedit" data-v="'+i+'">'+(b.ok?"見る":"校正する")+'</button></td></tr>';
+  });
+  if(!n) h+='<tr><td colspan="7" class="muted">該当する問題がありません。</td></tr>';
+  h+='</tbody></table></div>';
+  if(S.msg) h+='<div class="note n-bad">'+esc(S.msg)+'</div>';
+  var cnt=Object.keys(S.sel).filter(function(k){return S.sel[k];}).length;
+  h+='<div class="row"><button class="btn pri" data-act="bprint"'+(cnt?"":" disabled")+'>選んだ'+cnt+'問でプリントを作る</button><span class="small muted">出典はすべて自作（架空）。既存教材の本文は登録していません。</span></div></div>';
+  if(S.printOpen&&cnt) h+=bankPrint();
+  return h;
+}
+function bankEditor(b,i){
+  var ro=b.ok?" readonly":"";
+  var h='<div class="panel"><div class="phead"><h3>'+(b.ok?"問題 "+b.id+"（承認済み）":"校正と承認（"+b.sub+"・"+esc(b.unit)+"）")+'</h3>'+(b.ok?'<span class="chip c-human">承認済み</span>':'<span class="chip c-ai">AI案・未承認</span>')+'</div>';
+  if(!b.ok&&b.sub==="英語") h+='<div class="note n-warn"><b>校正の例：</b>正答の案が「I like to read book.」になっています。book を books に直してから承認してください。AIの案には誤りが混ざる前提で、教員の校正を必ず通します。</div>';
+  h+='<label class="f" for="eq">問題文<textarea id="eq"'+ro+'>'+esc(b.q)+'</textarea></label><div class="cols"><label class="f" for="ea">正答<textarea id="ea"'+ro+'>'+esc(b.a)+'</textarea></label><label class="f" for="ee">解説<textarea id="ee"'+ro+'>'+esc(b.e)+'</textarea></label></div>';
+  h+='<p class="small muted">分類：'+b.sub+'／'+b.grade+'／'+esc(b.unit)+'／'+b.form+'／'+b.lv+'　出典：自作　利用：校内のみ</p><div class="row">';
+  if(!b.ok) h+='<button class="btn" data-act="bsave" data-v="'+i+'">校正を保存（未承認のまま）</button><button class="btn pri" data-act="bapprove" data-v="'+i+'">承認して登録する</button>';
+  h+='<button class="btn" data-act="bclose">閉じる</button></div></div>';
+  return h;
+}
+function bankPrint(){
+  var items=S.bank.filter(function(b,i){return S.sel[i]&&b.ok;});
+  var h='<div class="panel"><div class="phead"><h3>プリントの確認</h3><div class="tabs" role="group" aria-label="出力の種類"><button data-act="ptype" data-v="q" aria-pressed="'+(S.printTab==="q")+'">問題用紙</button><button data-act="ptype" data-v="a" aria-pressed="'+(S.printTab==="a")+'">正答・解説</button></div></div><div class="sheet">';
+  if(S.printTab==="q"){
+    h+='<h3>確認プリント　　　年　組　氏名</h3><ol>';
+    items.forEach(function(b){h+='<li><div class="qtext">'+esc(b.q)+'</div><div class="small muted">（'+b.id+'）</div></li>';});
+    h+='</ol>';
+  } else {
+    h+='<h3>確認プリント　正答・解説（教員用）</h3><ol>';
+    items.forEach(function(b){h+='<li><div><b>正答：</b>'+esc(b.a)+'</div><div class="small">'+esc(b.e)+'</div><div class="small muted">（'+b.id+'）</div></li>';});
+    h+='</ol>';
+  }
+  h+='</div><div class="row">'+tag("mock")+'<span class="small">PDFでの保存と紙への印刷は未実装です。ここでは紙面の確認だけができます。</span></div></div>';
+  return h;
+}
+
+/* ---------- 8. 情報管理 ---------- */
+function vKanri(){
+  var h='<h2>情報管理と操作の記録</h2><p class="lead">だれが、いつ、何を訂正・承認したかを残します。担当外の生徒は開けません。</p>';
+  h+='<div class="cols"><div class="panel"><div class="phead"><h3>担当外の生徒を開く</h3>'+tag("live")+'</div><p class="small">スタッフ甲の担当は生徒A〜Eです。生徒Fを開こうとすると拒否され、その操作も記録されます。</p><div class="row"><button class="btn" data-act="deny">生徒F（担当外）を開いてみる</button>'+(S.denied?'<span class="chip c-bad">拒否しました</span>':'')+'</div><p class="small muted">この試作は画面上で拒否を再現しています。ログイン、利用者ごとの権限設定、退職時の停止は未実装です。 '+tag("mock")+'</p></div>';
+  h+='<div class="panel"><div class="phead"><h3>データの行き先</h3>'+tag("mock")+'</div><div class="flow"><div><b>学校の端末</b><br>手帳を撮影</div><span>→</span><div><b>校内サーバー</b><br>保存・読取り・AIの処理</div><span>→</span><div><b>別の機器</b><br>暗号化バックアップ</div></div><p class="small">生徒の情報を外部のAIやクラウドへ送らない構成を提案します。この試作画面は1つのファイルだけで動き、外部への通信を行いません。ネットを切った状態での校内サーバーの動作は、実機で検証して結果を別に示します。</p></div></div>';
+  h+='<div class="panel"><div class="phead"><h3>操作の記録</h3><span>'+tag("live")+' この画面での操作をその場で記録</span></div><div class="scroll"><table><thead><tr><th>時刻</th><th>だれが</th><th>何をした</th><th>対象</th><th>結果</th></tr></thead><tbody>';
+  S.log.forEach(function(l){h+='<tr><td class="num">'+l.t+'</td><td>'+l.who+'</td><td>'+esc(l.act)+'</td><td class="small">'+esc(l.target)+'</td><td>'+(l.res==="拒否"?'<span class="chip c-bad">拒否</span>':'<span class="small">'+l.res+'</span>')+'</td></tr>';});
+  h+='</tbody></table></div><p class="small muted">画面を読み込み直すと記録は消えます（試作のため保存していません）。</p></div>';
+  return h;
+}
+
+/* ---------- 描画 ---------- */
+var R={asa:vAsa,karte:vKarte,techo:vTecho,test:vTest,saikeikaku:vReplan,hyoka:vEval,bank:vBank,kanri:vKanri};
+function render(){
+  var nv="";VIEWS.forEach(function(v,i){nv+='<button data-act="go" data-v="'+v.k+'"'+(S.view===v.k?' aria-current="page"':"")+'><span class="n num">'+(i+1)+'</span><span>'+v.t+'</span></button>';});
+  nv+='<p class="navnote">番号は実演の順番です。どこからでも開けます。</p>';
+  document.getElementById("nav").innerHTML=nv;
+  document.getElementById("main").innerHTML=R[S.view]();
+}
+function go(v){S.view=v;S.msg="";try{if(location.hash!=="#"+v)location.hash=v;}catch(e){}render();window.scrollTo(0,0);}
+function modal(html){document.getElementById("modal-root").innerHTML=html?'<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="box">'+html+'</div></div>':"";var b=document.getElementById("mclose");if(b)b.focus();}
+
+document.addEventListener("click",function(ev){
+  var el=ev.target.closest("[data-act]");if(!el)return;
+  var a=el.getAttribute("data-act"),v=el.getAttribute("data-v");
+  S.msg="";
+  if(a==="go"){go(v);return;}
+  if(a==="reset"){init();modal("");go("asa");return;}
+  if(a==="mclose"){modal("");return;}
+  if(a==="deny"){S.denied=true;log("スタッフ甲","生徒カルテを開こうとした","生徒F（担当外）","拒否");render();
+    modal('<h3 id="mt">生徒Fのカルテは開けません</h3><p>スタッフ甲は生徒Fの担当ではありません。必要な場合は、管理者に担当の変更を依頼してください。</p><p class="small muted">この操作は記録されました。</p><div class="row"><button class="btn pri" id="mclose" data-act="mclose">閉じる</button><button class="btn" data-act="tolog">操作の記録を見る</button></div>');return;}
+  if(a==="tolog"){modal("");go("kanri");return;}
+  if(a==="ptab"){S.planTab=v;}
+  if(a==="tsel"){S.techoSel=v;}
+  if(a==="tfix"){
+    var st=document.getElementById("st-"+v).value,mn=document.getElementById("min-"+v).value;S.techoSel=v;
+    if(!st){S.msg=SN[v].n+"：状態を選んでから確定してください。決められない場合は「要確認」のまま残せます。";}
+    else if(mn===""||isNaN(+mn)||+mn<0){S.msg=SN[v].n+"：実績の時間（分）を入力してください。";}
+    else{var t=S.techo[v];t.prev={st:t.st,min:t.min};t.st=st;t.min=+mn;t.by="human";log("スタッフ甲","手帳の読取りを訂正して確定",SN[v].n+"："+ST[st].t+"・"+mn+"分","訂正");}
+  }
+  if(a==="tundo"){var u=S.techo[v];if(u.prev){u.st=u.prev.st;u.min=u.prev.min;}u.by="read";log("スタッフ甲","手帳の確定をやり直し",SN[v].n,"取消");}
+  if(a==="review"){S.reviewAdded=v==="1";log("スタッフ甲",S.reviewAdded?"復習案を来週の計画に追加":"復習案の追加を取消","英語：解説を見ずに1問","記録");}
+  if(a==="shrink"){S.frame=70;S.alloc={math:25,eng:20,sci:25,jpn:0,soc:0};log("スタッフ甲","来週の学習枠を変更","100分 → 70分（考査前）","記録");}
+  if(a==="swap"){S.alloc={math:25,eng:20,sci:10,jpn:15,soc:0};}
+  if(a==="unswap"){S.alloc={math:25,eng:20,sci:25,jpn:0,soc:0};}
+  if(a==="approve"){
+    if(sum(S.alloc)>S.frame)return;
+    var r=document.getElementById("reason");if(r)S.reason=r.value;
+    S.planApproved=true;S.history.unshift({t:now(),by:"スタッフ甲",before:fmt(REQ,100),after:fmt(S.alloc,S.frame),reason:S.reason});
+    log("スタッフ甲","来週の計画を承認","生徒A："+fmt(S.alloc,S.frame),"承認");
+  }
+  if(a==="reopen"){S.planApproved=false;log("スタッフ甲","承認済みの計画を再変更のため開いた","生徒A・来週","記録");}
+  if(a==="evapprove"){S.ev.forEach(function(e){if(!e.val)e.val=e.ai;});S.evApproved=true;log("スタッフ甲","週次評価を承認","生徒A："+S.ev.map(function(e){return e.val;}).join(" "),"承認");}
+  if(a==="evreopen"){S.evApproved=false;log("スタッフ甲","週次評価の承認を取消","生徒A","取消");}
+  if(a==="bsearch"){S.bankQ=document.getElementById("bq").value.trim();S.bankSub=document.getElementById("bs").value;}
+  if(a==="bedit"){S.bankEdit=+v;render();var p=document.getElementById("main").querySelector(".panel");if(p)p.scrollIntoView({block:"start"});return;}
+  if(a==="bclose"){S.bankEdit=-1;}
+  if(a==="bsave"||a==="bapprove"){
+    var b=S.bank[+v];b.q=document.getElementById("eq").value;b.a=document.getElementById("ea").value;b.e=document.getElementById("ee").value;
+    if(a==="bsave"){log("スタッフ甲","問題の校正を保存",b.sub+"・"+b.unit,"記録");}
+    else{var pre=b.sub==="英語"?"EN":"JA",c=S.bank.filter(function(x){return x.id.indexOf(pre)===0;}).length+1;b.id=pre+"-"+("000"+c).slice(-4);b.ok=true;S.bankEdit=-1;log("スタッフ甲","問題を承認して登録",b.id+"（"+b.unit+"）","承認");}
+  }
+  if(a==="bblock"){var bb=S.bank[+v];S.msg="この問題は未承認のため、プリントに出力できません。校正して承認すると出力できます。";log("スタッフ甲","未承認の問題を出力しようとした",bb.sub+"・"+bb.unit,"拒否");}
+  if(a==="bprint"){S.printOpen=true;S.printTab="q";log("スタッフ甲","プリントを作成",S.bank.filter(function(x,i){return S.sel[i];}).map(function(x){return x.id;}).join("、"),"記録");}
+  if(a==="ptype"){S.printTab=v;}
+  render();
+});
+document.addEventListener("change",function(ev){
+  var t=ev.target;
+  if(t.hasAttribute("data-al")){var k=t.getAttribute("data-al"),n=Math.round(+t.value||0);n=Math.max(0,Math.min(REQ[k],n));S.alloc[k]=n;render();}
+  else if(t.hasAttribute("data-ev")){S.ev[+t.getAttribute("data-ev")].val=t.value;render();}
+  else if(t.hasAttribute("data-sel")){S.sel[+t.getAttribute("data-sel")]=t.checked;render();}
+});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape")modal("");if(ev.key==="Enter"&&ev.target.id==="bq"){S.bankQ=ev.target.value.trim();S.bankSub=document.getElementById("bs").value;render();}});
+window.addEventListener("hashchange",function(){var k=location.hash.replace("#","");if(R[k]&&k!==S.view){S.view=k;S.msg="";render();}});
+init();
+(function(){var k="";try{k=location.hash.replace("#","");}catch(e){}if(R[k])S.view=k;})();
+render();
+})();
+</script>
